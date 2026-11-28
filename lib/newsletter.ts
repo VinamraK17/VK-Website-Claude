@@ -274,8 +274,11 @@ Vinamra Kumar · Zürich, Switzerland · Privacy notice: ${cfg.publicUrl}/privac
  */
 export function splitForEmail(html: string): { excerpt: string; rest: string[]; cut: boolean } {
   const h2s = [...html.matchAll(/<h2[\s>]/g)].map(m => m.index as number);
-  const opensWithHeading = h2s.length > 0 && html.slice(0, h2s[0]).trim() === "";
-  let cutAt = opensWithHeading ? h2s[1] : h2s[0];
+  // Keep the first real section: skip past the first <h2> when the issue opens
+  // with it, or when only a short lead-in (under 120 words) comes before it.
+  const leadWords = h2s.length > 0 ? html.slice(0, h2s[0]).replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length : 0;
+  const skipFirst = h2s.length > 0 && leadWords < 120;
+  let cutAt = skipFirst ? h2s[1] : h2s[0];
   const hr = html.search(/<hr[\s/>]/);
   if (hr > 0 && (cutAt === undefined || hr < cutAt)) cutAt = hr;
   if (cutAt === undefined || cutAt <= 0) return { excerpt: html, rest: [], cut: false };

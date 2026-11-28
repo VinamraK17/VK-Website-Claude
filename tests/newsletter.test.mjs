@@ -384,3 +384,18 @@ describe('AI note placement', () => {
     assert.equal(tpl.split('Written by me, with AI assistance').length, 2, 'note appears once');
   });
 });
+
+describe('email excerpt with a short lead-in', () => {
+  test('a short intro before the first heading keeps the first section too', () => {
+    const html = '<p>Short intro.</p><h2>First</h2><p>story</p><h2>Second</h2><p>more</p>';
+    const r = nl.splitForEmail(html);
+    assert.ok(r.excerpt.includes('<h2>First</h2>') && r.excerpt.includes('story'));
+    assert.deepEqual(r.rest, ['Second']);
+  });
+  test('a long intro is enough on its own', () => {
+    const long = '<p>' + 'word '.repeat(130) + '</p>';
+    const r = nl.splitForEmail(long + '<h2>First</h2><p>x</p>');
+    assert.equal(r.excerpt, long);
+    assert.deepEqual(r.rest, ['First']);
+  });
+});
